@@ -23,18 +23,34 @@
 
     <main>
       <div class="resume">
-        <object
-          class="resume-preview"
-          data="Resume_Neil_Hemnani.pdf"
-          type="application/pdf"
-          aria-label="Neil Hemnani’s resume preview"
-        >
-          <p>Your browser can’t preview this PDF. Use the download link below.</p>
-        </object>
+        <div class="resume-frame">
+          <object
+            class="resume-preview"
+            data="Resume_Neil_Hemnani.pdf"
+            type="application/pdf"
+            aria-label="Neil Hemnani’s resume preview"
+          >
+            <p>Your browser can’t preview this PDF. Use the download link below.</p>
+          </object>
+        </div>
         <p class="resume-download"><a href="Resume_Neil_Hemnani.pdf" download>Download resume (PDF)</a></p>
       </div>
     </main>
 
-    <img class="dancing-skeleton" src="giphy.gif" width="360" height="480" alt="" />
+    <picture class="dancing-skeleton">
+      <source media="(prefers-reduced-motion: reduce)" srcset="skeleton-still.png" />
+      <img src="giphy.gif" width="360" height="480" alt="" />
+    </picture>
+    <script>
+      const resumeFrame = document.querySelector('.resume-frame');
+
+      new ResizeObserver(([entry]) => {
+        const availableWidth = entry.contentRect.width;
+        // Give the native viewer room for a letter-size page and its margins.
+        const viewerWidth = Math.max(672, availableWidth);
+        resumeFrame.style.setProperty('--resume-frame-width', `${viewerWidth}px`);
+        resumeFrame.style.setProperty('--resume-frame-scale', availableWidth / viewerWidth);
+      }).observe(resumeFrame);
+    </script>
   </body>
 </html>
