@@ -4,17 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Resume | Neil Hemnani</title>
+    <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
-    <header>
-      <p>neil hemnani</p>
+  <body class="resume-page">
+    <header class="subpage-header">
+      <h1 class="site-name"><a href="index.html">neil hemnani</a></h1>
       <nav aria-label="Main navigation">
         <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="music.html">Music</a></li>
-          <li><a href="photos.html">Photos</a></li>
           <li><a href="blog.html">Blog</a></li>
           <li><a href="book-reviews.html">Book Reviews</a></li>
+          <li><a href="music.html">Music</a></li>
+          <li><a href="photos.html">Photos</a></li>
           <li><a href="resume.html" aria-current="page">Resume</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
@@ -22,7 +22,19 @@
     </header>
 
     <main>
-      <h1>Resume</h1>
+      <div class="resume">
+        <object
+          class="resume-preview"
+          data="Resume_Neil_Hemnani.pdf"
+          type="application/pdf"
+          aria-label="Neil Hemnani’s resume preview"
+        >
+          <p>Your browser can’t preview this PDF. Use the download link below.</p>
+        </object>
+        <p class="resume-download"><a href="Resume_Neil_Hemnani.pdf" download>Download resume (PDF)</a></p>
+      </div>
     </main>
+
+    <img class="dancing-skeleton" src="giphy.gif" width="360" height="480" alt="" />
   </body>
 </html>

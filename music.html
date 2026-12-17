@@ -4,17 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Music | Neil Hemnani</title>
+    <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
-    <header>
-      <p>neil hemnani</p>
+  <body class="music-page">
+    <header class="subpage-header">
+      <h1 class="site-name"><a href="index.html">neil hemnani</a></h1>
       <nav aria-label="Main navigation">
         <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="music.html" aria-current="page">Music</a></li>
-          <li><a href="photos.html">Photos</a></li>
           <li><a href="blog.html">Blog</a></li>
           <li><a href="book-reviews.html">Book Reviews</a></li>
+          <li><a href="music.html" aria-current="page">Music</a></li>
+          <li><a href="photos.html">Photos</a></li>
           <li><a href="resume.html">Resume</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
@@ -22,7 +22,50 @@
     </header>
 
     <main>
-      <h1>Music</h1>
+      <ul class="track-list">
+        <li>
+          <iframe
+            title="SoundCloud player for kinesis_128bpm"
+            height="166"
+            allow="autoplay; encrypted-media"
+            src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2457668889&amp;auto_play=false"
+          ></iframe>
+        </li>
+        <li>
+          <iframe
+            title="SoundCloud player for chocolate_134bpm"
+            height="166"
+            allow="autoplay; encrypted-media"
+            src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2209379414&amp;auto_play=false"
+          ></iframe>
+        </li>
+        <li>
+          <iframe
+            title="SoundCloud player for whycantusee_82bpm"
+            height="166"
+            allow="autoplay; encrypted-media"
+            src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2205857179&amp;auto_play=false"
+          ></iframe>
+        </li>
+        <li>
+          <iframe
+            title="SoundCloud player for mortensen_131bpm"
+            height="166"
+            allow="autoplay; encrypted-media"
+            src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2205853895&amp;auto_play=false"
+          ></iframe>
+        </li>
+        <li>
+          <iframe
+            title="SoundCloud player for cold brew_135bpm"
+            height="166"
+            allow="autoplay; encrypted-media"
+            src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2205853179&amp;auto_play=false"
+          ></iframe>
+        </li>
+      </ul>
     </main>
+
+    <img class="dancing-skeleton" src="giphy.gif" width="360" height="480" alt="" />
   </body>
 </html>
