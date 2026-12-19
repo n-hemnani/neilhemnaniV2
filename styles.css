@@ -1,24 +1,16 @@
+/* Shared layout */
 body {
-  --main-content-width: 68rem;
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 1rem minmax(0, 1fr) 1rem;
-  grid-template-rows: auto 1fr auto;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  padding-block-start: 1rem;
+  padding: 1rem 1rem 0;
   background-color: #fff;
-}
-
-body > header,
-body > main {
-  grid-column: 2;
 }
 
 body > main {
   width: 100%;
-  max-width: var(--main-content-width);
+  max-width: 68rem;
   margin-inline: auto;
 }
 
@@ -37,8 +29,59 @@ nav a:hover {
   text-decoration: underline;
 }
 
+nav > ul {
+  display: grid;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+/* Subpage navigation */
+.subpage-header {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  width: 90%;
+  margin: 0 auto 4rem;
+  padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
+  background-color: #e2e2e2;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.subpage-header nav > ul {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
+}
+
+.subpage-header nav a[aria-current='page'] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+/* Homepage */
 .home-page {
+  display: grid;
   grid-template-rows: 1fr auto 1fr;
+}
+
+.home-page > header {
+  --header-padding: 1.5rem;
+  align-self: start;
+  padding-block: var(--header-padding);
+}
+
+.home-drawing {
+  display: block;
+  width: clamp(16.5rem, 33vw, 24rem);
+  max-width: 100%;
+  height: auto;
+  /* Align the drawing itself, accounting for the image's blank margins. */
+  translate: calc(var(--header-padding) - 1.38%);
 }
 
 .home-page nav {
@@ -47,53 +90,33 @@ nav a:hover {
   font-size: clamp(1.125rem, 2vw, 1.5rem);
 }
 
-.home-page nav ul {
-  display: grid;
+.home-page nav > ul {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: center;
   gap: 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: center;
-}
-
-.home-drawing {
-  display: block;
-  width: clamp(16.5rem, 33vw, 24rem);
-  max-width: 100%;
-  height: auto;
-  /* The 725px image has 10px more blank space on the left than on top. */
-  translate: calc(var(--home-header-top-padding) - 1.38%);
 }
 
 .home-footer {
-  grid-area: 3 / 1 / 4 / -1;
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr) 9rem;
-  align-items: center;
+  place-items: center;
+  text-align: center;
 }
 
 .home-footer > p {
-  grid-column: 2;
-  margin: 0 1rem;
+  margin: 0;
   color: #ff0000;
   font-size: clamp(1.5rem, 4vw, 3rem);
   font-weight: bold;
-  text-align: center;
   transform: rotate(-8deg);
 }
 
-.home-footer > .dancing-skeleton {
-  grid-column: 3;
-  grid-row: 1;
-}
-
+/* Fixed decoration */
 .dancing-skeleton {
-  grid-column: 2 / -1;
-  grid-row: 3;
-  place-self: end;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
   width: 9rem;
+  pointer-events: none;
 }
 
 .dancing-skeleton img {
@@ -102,48 +125,7 @@ nav a:hover {
   height: auto;
 }
 
-.home-page > header,
-.subpage-header {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, 6fr);
-  width: 90%;
-  margin-inline: auto;
-  padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
-  align-items: center;
-  gap: 1rem;
-  font-size: 1.25rem;
-  text-align: center;
-}
-
-.home-page > header {
-  --home-header-top-padding: 1.5rem;
-  align-self: start;
-  width: 100%;
-  padding-block-start: var(--home-header-top-padding);
-  padding-inline-start: 0;
-}
-
-.subpage-header {
-  margin-block-end: 4rem;
-  background-color: #e2e2e2;
-}
-
-.subpage-header nav ul {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  align-items: center;
-  row-gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.subpage-header nav a[aria-current="page"] {
-  font-weight: bold;
-  text-decoration: underline;
-}
-
+/* Music and resume */
 .track-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -159,42 +141,20 @@ nav a:hover {
   border: 0;
 }
 
-@media (min-width: 80rem) {
-  .music-page > main,
-  .music-page > .dancing-skeleton {
-    grid-row: 2;
-  }
-
-  .music-page > .dancing-skeleton {
-    max-width: calc((100vw - var(--main-content-width)) / 2 - 1rem);
-  }
-}
-
-.resume-page {
-  --resume-preview-width: 42rem;
-}
-
-@media (min-width: 58rem) {
-  .resume-page > main,
-  .resume-page > .dancing-skeleton {
-    grid-row: 2;
-  }
-
-  .resume-page > .dancing-skeleton {
-    max-width: calc((100vw - var(--resume-preview-width)) / 2 - 1rem);
-  }
-}
-
 .resume {
+  --resume-preview-width: 42rem;
+  --resume-preview-height: calc(
+    min(var(--resume-preview-width), 100vw - 2rem) * 22 / 17 + 5rem
+  );
   max-width: var(--resume-preview-width);
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 .resume-preview {
   box-sizing: border-box;
   display: block;
   width: 100%;
-  height: calc(min(var(--resume-preview-width), 100vw - 2rem) * 22 / 17 + 5rem);
+  height: var(--resume-preview-height);
   border: 1px solid #ccc;
 }
 
@@ -203,65 +163,26 @@ nav a:hover {
   padding-block: 1rem;
 }
 
-@media (width > 58rem) {
-  .home-page .site-name,
-  .subpage-header > .site-name {
-    text-align: start;
-  }
-
-  .subpage-header nav li:last-child {
-    text-align: end;
-  }
-}
-
+/* Narrow screens */
 @media (max-width: 58rem) {
-  .home-page > header,
   .subpage-header {
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
   }
 
-  .home-footer {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-  }
-
-  .home-footer > p,
-  .home-footer > .dancing-skeleton {
-    grid-column: 1;
-  }
-
-  .home-footer > p {
-    align-self: end;
-    margin-block-end: 1rem;
-  }
-
-  .home-footer > .dancing-skeleton {
-    grid-row: 2;
-  }
-
-  .subpage-header nav ul {
+  .subpage-header nav > ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .subpage-header nav li:nth-child(3n + 1) {
-    text-align: start;
-  }
-
-  .subpage-header nav li:nth-child(3n) {
-    text-align: end;
   }
 }
 
 @media (max-width: 42rem) {
-  .home-page > header {
-    padding-inline: 0;
-  }
-
   .home-drawing {
     margin-inline: auto;
-    /* Center the artwork within the image's uneven blank margins. */
     translate: 2.41%;
+  }
+
+  .home-page nav > ul {
+    gap: 1.25rem 0.75rem;
   }
 
   .dancing-skeleton {
@@ -272,60 +193,35 @@ nav a:hover {
     height: 120px;
   }
 
-  .home-page nav ul {
-    gap: 1.25rem 0.75rem;
-  }
-
   .subpage-header {
     padding: 1rem;
     margin-block-end: 2rem;
   }
 }
 
+/* Midsize screens leave a gutter beside the players and PDF. */
 @media (42rem < width <= 86rem) and (min-height: 30rem) {
-  .music-page,
-  .resume-page {
-    --skeleton-width: 6rem;
-    grid-template-columns: 1rem var(--skeleton-width) minmax(0, 1fr) var(--skeleton-width) 1rem;
-  }
-
-  .music-page {
-    --main-content-width: 58rem;
-  }
-
   .subpage-header {
     padding: 1rem clamp(1.25rem, 3vw, 2rem);
   }
 
-  .subpage-header nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.75rem;
+  .subpage-header nav > ul {
     font-size: 1.0625rem;
-  }
-
-  .music-page > header,
-  .resume-page > header {
-    grid-column: 2 / -2;
-  }
-
-  .music-page > main,
-  .resume-page > main {
-    grid-column: 3;
-    grid-row: 2;
   }
 
   .music-page > .dancing-skeleton,
   .resume-page > .dancing-skeleton {
-    grid-column: 4 / -1;
-    grid-row: 2;
-    width: var(--skeleton-width);
-    max-width: none;
+    width: 6rem;
   }
 
-  .resume-page {
-    grid-template-columns: 1rem 0 minmax(0, 1fr) var(--skeleton-width) 1rem;
+  .music-page > main {
+    width: calc(100% - 12rem);
+    max-width: 58rem;
+  }
+
+  .resume-page > main {
+    width: calc(100% - 6rem);
+    padding-inline-end: 6rem;
   }
 
   .resume-frame {
@@ -336,7 +232,7 @@ nav a:hover {
 
   .resume-preview {
     width: var(--resume-frame-width, 100%);
-    height: var(--resume-frame-height, calc(min(var(--resume-preview-width), 100vw - 2rem) * 22 / 17 + 5rem));
+    height: var(--resume-frame-height, var(--resume-preview-height));
     transform: scale(var(--resume-frame-scale, 1));
     transform-origin: top left;
   }
