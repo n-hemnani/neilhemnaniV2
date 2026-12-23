@@ -1,14 +1,17 @@
 /* Shared layout */
 body {
-  box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
   margin: 0;
-  padding: 1rem 1rem 0;
   background-color: #fff;
 }
 
-body > main {
+.site-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1rem 1rem 0;
+}
+
+.site-page > main {
   width: 100%;
   max-width: 68rem;
   margin-inline: auto;
@@ -25,7 +28,7 @@ nav a {
 }
 
 .site-name a:hover,
-nav a:hover {
+nav a[href]:hover {
   text-decoration: underline;
 }
 
@@ -58,7 +61,7 @@ nav > ul {
   gap: 0.75rem 0.5rem;
 }
 
-.subpage-header nav a[aria-current='page'] {
+.subpage-header nav a[aria-current="page"] {
   font-weight: bold;
   text-decoration: underline;
 }
@@ -139,14 +142,19 @@ nav > ul {
   outline-offset: 2px;
 }
 
-/* Fixed decoration */
-.dancing-skeleton {
+/* Floating skeleton */
+.skeleton-viewport {
   position: fixed;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 1;
-  width: 9rem;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.dancing-skeleton {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: min(9rem, 75dvh, 100%);
 }
 
 .dancing-skeleton img {
@@ -155,7 +163,13 @@ nav > ul {
   height: auto;
 }
 
-/* Music and resume */
+@media (prefers-reduced-motion: reduce) {
+  .dancing-skeleton {
+    inset: auto auto 0 0;
+  }
+}
+
+/* Music */
 .track-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -169,28 +183,6 @@ nav > ul {
   display: block;
   width: 100%;
   border: 0;
-}
-
-.resume {
-  --resume-preview-width: 42rem;
-  --resume-preview-height: calc(
-    min(var(--resume-preview-width), 100vw - 2rem) * 22 / 17 + 5rem
-  );
-  max-width: var(--resume-preview-width);
-  margin-inline: auto;
-}
-
-.resume-preview {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  height: var(--resume-preview-height);
-  border: 1px solid #ccc;
-}
-
-.resume-download {
-  margin: 0;
-  padding-block: 1rem;
 }
 
 /* Narrow screens */
@@ -216,7 +208,7 @@ nav > ul {
   }
 
   .dancing-skeleton {
-    width: clamp(4.5rem, 18vw, 7rem);
+    width: min(clamp(4.5rem, 18vw, 7rem), 75dvh, 100%);
   }
 
   .track-list iframe {
@@ -229,7 +221,7 @@ nav > ul {
   }
 }
 
-/* Midsize screens leave a gutter beside the players and PDF. */
+/* Midsize screens leave a gutter beside the players. */
 @media (42rem < width <= 86rem) and (min-height: 30rem) {
   .subpage-header {
     padding: 1rem clamp(1.25rem, 3vw, 2rem);
@@ -239,31 +231,8 @@ nav > ul {
     font-size: 1.0625rem;
   }
 
-  .music-page > .dancing-skeleton,
-  .resume-page > .dancing-skeleton {
-    width: 6rem;
-  }
-
   .music-page > main {
     width: calc(100% - 12rem);
     max-width: 58rem;
-  }
-
-  .resume-page > main {
-    width: calc(100% - 6rem);
-    padding-inline-end: 6rem;
-  }
-
-  .resume-frame {
-    --resume-frame-height: calc(var(--resume-frame-width) * 22 / 17 + 5rem);
-    height: calc(var(--resume-frame-height) * var(--resume-frame-scale));
-    overflow: clip;
-  }
-
-  .resume-preview {
-    width: var(--resume-frame-width, 100%);
-    height: var(--resume-frame-height, var(--resume-preview-height));
-    transform: scale(var(--resume-frame-scale, 1));
-    transform-origin: top left;
   }
 }
