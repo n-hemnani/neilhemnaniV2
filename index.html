@@ -4,36 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Neil Hemnani</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script src="click-sound.js" async></script>
+    <script src="/click-sound.js" async></script>
   </head>
-  <body class="home-page">
-    <header>
-      <h1 class="site-name">
-        <img class="home-drawing" src="neilhemnanidrawing%20copy.png" width="725" height="348" alt="Neil Hemnani" />
-      </h1>
-    </header>
-
-    <main>
-      <nav aria-label="Main navigation">
-        <ul>
-          <li><a href="blog.html">Blog</a></li>
-          <li><a href="book-reviews.html">Book Reviews</a></li>
-          <li><a href="music.html">Music</a></li>
-          <li><a href="photos.html">Photos</a></li>
-          <li><a href="resume.html">Resume</a></li>
-          <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </nav>
-    </main>
-
-    <footer class="home-footer">
-      <p>A WORK IN PROGRESS - DEC 17 2026</p>
-    </footer>
-
-    <picture class="dancing-skeleton">
-      <source media="(prefers-reduced-motion: reduce)" srcset="skeleton-still.png" />
-      <img src="giphy.gif" width="360" height="480" alt="" />
-    </picture>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

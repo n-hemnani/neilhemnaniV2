@@ -1,21 +1,21 @@
-const soundUrl = '5.wav';
+const soundUrl = "5.wav";
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const audioContext =
-  AudioContextClass && location.protocol !== 'file:'
-    ? new AudioContextClass({ latencyHint: 'interactive' })
+  AudioContextClass && location.protocol !== "file:"
+    ? new AudioContextClass({ latencyHint: "interactive" })
     : null;
 const clickGain = audioContext?.createGain();
 clickGain?.connect(audioContext.destination);
 
-const muteButton = document.createElement('button');
-const muteIcon = document.createElement('img');
-muteButton.type = 'button';
-muteButton.className = 'sound-toggle';
-muteButton.setAttribute('aria-label', 'Mute hi-hat');
-muteIcon.alt = '';
+const muteButton = document.createElement("button");
+const muteIcon = document.createElement("img");
+muteButton.type = "button";
+muteButton.className = "sound-toggle";
+muteButton.setAttribute("aria-label", "Mute hi-hat");
+muteIcon.alt = "";
 muteButton.append(muteIcon);
 
-const mutePreference = 'hi-hat-muted';
+const mutePreference = "hi-hat-muted";
 let muted = false;
 let fallbackSound;
 let clickBuffer;
@@ -24,8 +24,8 @@ let retryOnClick = false;
 
 function setMuted(value) {
   muted = value;
-  muteButton.setAttribute('aria-pressed', String(muted));
-  muteIcon.src = muted ? 'muted.png' : 'unmuted.png';
+  muteButton.setAttribute("aria-pressed", String(muted));
+  muteIcon.src = muted ? "images/muted.png" : "images/unmuted.png";
   if (clickGain) clickGain.gain.value = muted ? 0 : 1;
   if (muted) {
     playWhenReady = false;
@@ -36,16 +36,16 @@ function setMuted(value) {
 
 function restoreMutePreference() {
   try {
-    setMuted(sessionStorage.getItem(mutePreference) === 'true');
+    setMuted(sessionStorage.getItem(mutePreference) === "true");
   } catch {
     setMuted(muted);
   }
 }
 
 restoreMutePreference();
-window.addEventListener('pageshow', restoreMutePreference);
+window.addEventListener("pageshow", restoreMutePreference);
 
-muteButton.addEventListener('click', () => {
+muteButton.addEventListener("click", () => {
   setMuted(!muted);
   if (!muted) resumeAudio();
   try {
@@ -57,20 +57,16 @@ muteButton.addEventListener('click', () => {
 
 if (document.body) document.body.prepend(muteButton);
 else
-  document.addEventListener(
-    'DOMContentLoaded',
-    () => document.body.prepend(muteButton),
-    { once: true },
-  );
+  document.addEventListener("DOMContentLoaded", () => document.body.prepend(muteButton), {
+    once: true,
+  });
 
 async function loadSound() {
   if (audioContext) {
     try {
       const response = await fetch(soundUrl);
       if (response.ok) {
-        clickBuffer = await audioContext.decodeAudioData(
-          await response.arrayBuffer(),
-        );
+        clickBuffer = await audioContext.decodeAudioData(await response.arrayBuffer());
         return;
       }
     } catch {
@@ -81,7 +77,7 @@ async function loadSound() {
 }
 
 function resumeAudio() {
-  if (audioContext && !fallbackSound && audioContext.state !== 'running') {
+  if (audioContext && !fallbackSound && audioContext.state !== "running") {
     audioContext.resume().catch(() => {});
   }
 }
@@ -93,7 +89,7 @@ function playClickSound() {
     retryOnClick = false;
     fallbackSound.currentTime = 0;
     fallbackSound.play().catch((error) => {
-      retryOnClick = error.name === 'NotAllowedError';
+      retryOnClick = error.name === "NotAllowedError";
     });
     return;
   }
@@ -115,16 +111,15 @@ loadSound().then(() => {
 });
 
 document.addEventListener(
-  'pointerdown',
+  "pointerdown",
   (event) => {
-    if (event.button === 0 && !muteButton.contains(event.target))
-      playClickSound();
+    if (event.button === 0 && !muteButton.contains(event.target)) playClickSound();
   },
   { capture: true },
 );
 
 document.addEventListener(
-  'click',
+  "click",
   (event) => {
     if (muted || muteButton.contains(event.target)) return;
     if (retryOnClick || event.detail === 0) playClickSound();
