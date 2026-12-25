@@ -1,12 +1,10 @@
-const soundUrl = "5.wav";
-const clapUrl = "Pierre%20Clap.wav";
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const audioContext =
   AudioContextClass && location.protocol !== "file:"
     ? new AudioContextClass({ latencyHint: "interactive" })
     : null;
-const clickGain = audioContext?.createGain();
-clickGain?.connect(audioContext.destination);
+const soundGain = audioContext?.createGain();
+soundGain?.connect(audioContext.destination);
 
 const muteButton = document.createElement("button");
 const muteIcon = document.createElement("img");
@@ -18,9 +16,8 @@ muteButton.append(muteIcon);
 
 const mutePreference = "hi-hat-muted";
 let muted = false;
-let fallbackSound;
-let fallbackClap;
-let clickBuffer;
+let clickSound;
+let clapSound;
 let playWhenReady = false;
 let retryOnClick = false;
 const pendingSounds = new Map();
@@ -30,14 +27,14 @@ function setMuted(value) {
   muted = value;
   muteButton.setAttribute("aria-pressed", String(muted));
   muteIcon.src = muted ? "images/muted.png" : "images/unmuted.png";
-  if (clickGain) clickGain.gain.value = muted ? 0 : 1;
-  if (muted) {
-    playWhenReady = false;
-    retryOnClick = false;
-    pendingSounds.clear();
-    fallbackSound?.pause();
-    fallbackClap?.pause();
-  }
+  if (soundGain) soundGain.gain.value = muted ? 0 : 1;
+  if (!muted) return;
+
+  playWhenReady = false;
+  retryOnClick = false;
+  pendingSounds.clear();
+  clickSound?.fallback?.pause();
+  clapSound?.fallback?.pause();
 }
 
 function restoreMutePreference() {
@@ -67,17 +64,19 @@ else
     once: true,
   });
 
-async function decodeSound(url) {
+async function loadSound(url) {
   if (audioContext) {
     try {
       const response = await fetch(url);
       if (response.ok) {
-        return await audioContext.decodeAudioData(await response.arrayBuffer());
+        const buffer = await audioContext.decodeAudioData(await response.arrayBuffer());
+        if (buffer) return { buffer };
       }
     } catch {
       // If decoding or loading fails, try the native audio player.
     }
   }
+  return { fallback: new Audio(url) };
 }
 
 function resumeAudio() {
@@ -96,7 +95,7 @@ function playBuffer(buffer) {
   pendingSounds.delete(buffer);
   const source = audioContext.createBufferSource();
   source.buffer = buffer;
-  source.connect(clickGain);
+  source.connect(soundGain);
   source.start();
 }
 
@@ -111,49 +110,42 @@ audioContext?.addEventListener("statechange", () => {
   pendingSounds.clear();
 });
 
+function playSound(sound) {
+  if (sound.buffer) return playBuffer(sound.buffer);
+
+  const audio = sound.fallback;
+  audio.currentTime = 0;
+  audio.play().catch((error) => {
+    if (sound === clickSound) retryOnClick = error.name === "NotAllowedError";
+  });
+}
+
 function playClickSound() {
   playWhenReady = false;
   if (muted) return;
-  if (fallbackSound) {
-    retryOnClick = false;
-    fallbackSound.currentTime = 0;
-    fallbackSound.play().catch((error) => {
-      retryOnClick = error.name === "NotAllowedError";
-    });
-    return;
-  }
-
-  if (!clickBuffer) {
+  if (!clickSound) {
     playWhenReady = true;
     resumeAudio();
     return;
   }
 
-  playBuffer(clickBuffer);
+  retryOnClick = false;
+  playSound(clickSound);
 }
 
-decodeSound(soundUrl).then(buffer => {
-  clickBuffer = buffer;
-  if (!buffer) fallbackSound = new Audio(soundUrl);
+loadSound("5.wav").then(sound => {
+  clickSound = sound;
   if (playWhenReady) playClickSound();
 });
 
-const clapReady = decodeSound(clapUrl).then(buffer => {
-  if (!buffer) fallbackClap = new Audio(clapUrl);
-  return buffer;
+const clapReady = loadSound("Pierre%20Clap.wav").then(sound => {
+  clapSound = sound;
 });
 
 document.addEventListener("basketball-score", async () => {
   if (muted) return;
-  const clapBuffer = await clapReady;
-  if (muted) return;
-
-  if (clapBuffer) {
-    playBuffer(clapBuffer);
-  } else {
-    fallbackClap.currentTime = 0;
-    fallbackClap.play().catch(() => {});
-  }
+  await clapReady;
+  if (!muted) playSound(clapSound);
 });
 
 document.addEventListener(
