@@ -23,7 +23,7 @@ export default function App() {
           <Route path="*" element={<Navigate to={homePath} replace />} />
         </Routes>
       </div>
-      <DancingSkeleton />
+      <DancingSkeleton showBasketball={pathname === homePath} />
     </>
   );
 }
