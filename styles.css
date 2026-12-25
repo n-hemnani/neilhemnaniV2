@@ -96,11 +96,6 @@ nav > ul {
   translate: calc(var(--header-padding) - 1.38%);
 }
 
-@-webkit-keyframes .home-drawing {
-		from {background-position: 0%;}
-		to {background-position: 100%;}
-}
-
 .home-page nav {
   max-width: 36rem;
   margin-inline: auto;
