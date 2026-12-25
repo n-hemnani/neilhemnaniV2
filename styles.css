@@ -41,31 +41,6 @@ nav > ul {
   text-align: center;
 }
 
-/* Subpage navigation */
-.subpage-header {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
-  gap: 1rem;
-  width: 90%;
-  margin: 0 auto 4rem;
-  padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
-  background-color: #ffffff;
-  font-size: 1.25rem;
-  text-align: center;
-}
-
-.subpage-header nav > ul {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.75rem 0.5rem;
-}
-
-.subpage-header nav a[aria-current="page"] {
-  font-weight: bold;
-  text-decoration: underline;
-}
-
 /* Homepage */
 .home-page {
   display: grid;
@@ -115,12 +90,102 @@ nav > ul {
 
 .home-footer > p {
   margin: 0;
-  color: #ff0000;
+  color: #f00;
   font-size: clamp(1.5rem, 4vw, 3rem);
   font-weight: bold;
   transform: rotate(-8deg);
 }
 
+@media (max-width: 42rem) {
+  .home-drawing {
+    margin-inline: auto;
+    translate: 2.41%;
+  }
+
+  .home-page nav > ul {
+    gap: 1.25rem 0.75rem;
+  }
+}
+
+/* Music header and players */
+.subpage-header {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  width: 90%;
+  margin: 0 auto 4rem;
+  padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem);
+  background-color: #fff;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.subpage-header nav > ul {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
+}
+
+.subpage-header nav a[aria-current="page"] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.track-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 4rem);
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.track-list iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+@media (max-width: 58rem) {
+  .subpage-header {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .subpage-header nav > ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .subpage-header {
+    padding: 1rem;
+    margin-block-end: 2rem;
+  }
+
+  .track-list iframe {
+    height: 120px;
+  }
+}
+
+/* Midsize screens leave a gutter beside the players. */
+@media (42rem < width <= 86rem) and (min-height: 30rem) {
+  .subpage-header {
+    padding: 1rem clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .subpage-header nav > ul {
+    font-size: 1.0625rem;
+  }
+
+  .music-page > main {
+    width: calc(100% - 12rem);
+    max-width: 58rem;
+  }
+}
+
+/* Sound toggle */
 .sound-toggle {
   --button-size: clamp(3.5rem, 7vw, 4.25rem);
   position: fixed;
@@ -151,7 +216,7 @@ nav > ul {
   outline-offset: 2px;
 }
 
-/* Floating skeleton */
+/* Skeleton and basketball share a fixed viewport. */
 .skeleton-viewport {
   position: fixed;
   inset: 0;
@@ -160,16 +225,27 @@ nav > ul {
   pointer-events: none;
 }
 
-.dancing-skeleton {
+.dancing-skeleton,
+.basketball {
   position: absolute;
   inset: 0 auto auto 0;
-  width: min(9rem, 75dvh, 100%);
 }
 
-.dancing-skeleton img {
+.dancing-skeleton img,
+.basketball img {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.dancing-skeleton {
+  width: min(9rem, 75dvh, 100%);
+}
+
+@media (max-width: 42rem) {
+  .dancing-skeleton {
+    width: min(clamp(4.5rem, 18vw, 7rem), 75dvh, 100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,9 +254,8 @@ nav > ul {
   }
 }
 
+/* Basketball */
 .basketball {
-  position: absolute;
-  inset: 0 auto auto 0;
   width: min(6.75rem, 11.4dvh);
   aspect-ratio: 1;
   padding: 0;
@@ -197,8 +272,6 @@ nav > ul {
 }
 
 .basketball img {
-  display: block;
-  width: 100%;
   transform: scale(1.5) translateX(-2.5%);
   pointer-events: none;
   user-select: none;
@@ -237,73 +310,5 @@ nav > ul {
     aspect-ratio: 2 / 3;
     /* Align the drawing's pole, accounting for the transparent margins. */
     translate: 32.8% 2.08%;
-  }
-}
-
-/* Music */
-.track-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1rem, 4vw, 4rem);
-  margin: 0 0 2rem;
-  padding: 0;
-  list-style: none;
-}
-
-.track-list iframe {
-  display: block;
-  width: 100%;
-  border: 0;
-}
-
-/* Narrow screens */
-@media (max-width: 58rem) {
-  .subpage-header {
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-  }
-
-  .subpage-header nav > ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 42rem) {
-  .home-drawing {
-    margin-inline: auto;
-    translate: 2.41%;
-  }
-
-  .home-page nav > ul {
-    gap: 1.25rem 0.75rem;
-  }
-
-  .dancing-skeleton {
-    width: min(clamp(4.5rem, 18vw, 7rem), 75dvh, 100%);
-  }
-
-  .track-list iframe {
-    height: 120px;
-  }
-
-  .subpage-header {
-    padding: 1rem;
-    margin-block-end: 2rem;
-  }
-}
-
-/* Midsize screens leave a gutter beside the players. */
-@media (42rem < width <= 86rem) and (min-height: 30rem) {
-  .subpage-header {
-    padding: 1rem clamp(1.25rem, 3vw, 2rem);
-  }
-
-  .subpage-header nav > ul {
-    font-size: 1.0625rem;
-  }
-
-  .music-page > main {
-    width: calc(100% - 12rem);
-    max-width: 58rem;
   }
 }
