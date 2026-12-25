@@ -85,9 +85,20 @@ nav > ul {
   width: clamp(16.5rem, 33vw, 24rem);
   max-width: 100%;
   height: auto;
+  border: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+    30deg,
+    rgb(0, 0, 0) 0 10px,
+    rgb(255, 255, 255) 10px 20px
+  ) 6;
   pointer-events: none;
   /* Align the drawing itself, accounting for the image's blank margins. */
   translate: calc(var(--header-padding) - 1.38%);
+}
+
+@-webkit-keyframes .home-drawing {
+		from {background-position: 0%;}
+		to {background-position: 100%;}
 }
 
 .home-page nav {

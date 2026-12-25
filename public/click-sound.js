@@ -23,6 +23,8 @@ let fallbackClap;
 let clickBuffer;
 let playWhenReady = false;
 let retryOnClick = false;
+const pendingSounds = new Map();
+const maxResumeDelay = 100;
 
 function setMuted(value) {
   muted = value;
@@ -32,6 +34,7 @@ function setMuted(value) {
   if (muted) {
     playWhenReady = false;
     retryOnClick = false;
+    pendingSounds.clear();
     fallbackSound?.pause();
     fallbackClap?.pause();
   }
@@ -84,11 +87,29 @@ function resumeAudio() {
 }
 
 function playBuffer(buffer) {
+  if (audioContext.state !== "running") {
+    pendingSounds.set(buffer, performance.now());
+    resumeAudio();
+    return;
+  }
+
+  pendingSounds.delete(buffer);
   const source = audioContext.createBufferSource();
   source.buffer = buffer;
   source.connect(clickGain);
   source.start();
 }
+
+audioContext?.addEventListener("statechange", () => {
+  if (audioContext.state !== "running") return;
+
+  const now = performance.now();
+  // A sound that missed its interaction would be distracting on resume.
+  for (const [buffer, requestedAt] of pendingSounds) {
+    if (now - requestedAt <= maxResumeDelay) playBuffer(buffer);
+  }
+  pendingSounds.clear();
+});
 
 function playClickSound() {
   playWhenReady = false;
@@ -102,9 +123,9 @@ function playClickSound() {
     return;
   }
 
-  resumeAudio();
   if (!clickBuffer) {
     playWhenReady = true;
+    resumeAudio();
     return;
   }
 
@@ -128,7 +149,6 @@ document.addEventListener("basketball-score", async () => {
   if (muted) return;
 
   if (clapBuffer) {
-    resumeAudio();
     playBuffer(clapBuffer);
   } else {
     fallbackClap.currentTime = 0;
