@@ -1,12 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import Basketball from "./Basketball.jsx";
 
 const skeletonAnimation = `${import.meta.env.BASE_URL}images/giphy.gif`;
 const skeletonStill = `${import.meta.env.BASE_URL}images/skeleton-still.png`;
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-
-function randomBottomSide() {
-  return Math.random() < 0.5 ? "left" : "right";
-}
 
 function advance(axis, limit, distance) {
   if (limit === 0) return;
@@ -23,7 +20,7 @@ function setupSkeletonMotion(viewport, skeleton, setIsMoving) {
   const launchAngle = ((32 + 12 * Math.random()) * Math.PI) / 180;
   const horizontal = { position: 0, direction: 1, speed: 164 * Math.cos(launchAngle) };
   const vertical = { position: 0, direction: -1, speed: 164 * Math.sin(launchAngle) };
-  let parkedSide;
+  let parked;
   let maxX;
   let maxY;
   let bounceFrame;
@@ -40,9 +37,9 @@ function setupSkeletonMotion(viewport, skeleton, setIsMoving) {
     skeleton.style.transform = `translate3d(${horizontal.position}px, ${vertical.position}px, 0)`;
   }
 
-  function park(side) {
-    parkedSide = side;
-    horizontal.position = side === "left" ? 0 : maxX;
+  function park() {
+    parked = true;
+    horizontal.position = 0;
     vertical.position = maxY;
     draw();
   }
@@ -67,10 +64,10 @@ function setupSkeletonMotion(viewport, skeleton, setIsMoving) {
 
     if (document.hidden) return;
 
-    if (event?.type === "pointermove" && !parkedSide) park(randomBottomSide());
+    if (event?.type === "pointermove" && !parked) park();
 
     idleTimer = setTimeout(() => {
-      parkedSide = undefined;
+      parked = false;
       previousTime = undefined;
       bounceFrame = requestAnimationFrame(tick);
       setIsMoving(true);
@@ -78,12 +75,12 @@ function setupSkeletonMotion(viewport, skeleton, setIsMoving) {
   }
 
   measure();
-  park(randomBottomSide());
+  park();
 
   const observer = new ResizeObserver(() => {
     measure();
-    if (parkedSide) {
-      park(parkedSide);
+    if (parked) {
+      park();
       return;
     }
     horizontal.position = Math.min(horizontal.position, maxX);
@@ -113,6 +110,7 @@ function setupSkeletonMotion(viewport, skeleton, setIsMoving) {
 export default function DancingSkeleton() {
   const viewportRef = useRef(null);
   const skeletonRef = useRef(null);
+  const hoopRef = useRef(null);
   const [isMoving, setIsMoving] = useState(false);
 
   useLayoutEffect(() => {
@@ -138,11 +136,19 @@ export default function DancingSkeleton() {
   }, []);
 
   return (
-    <div className="skeleton-viewport" ref={viewportRef} aria-hidden="true">
-      <picture className="dancing-skeleton" ref={skeletonRef}>
+    <div className="skeleton-viewport" ref={viewportRef}>
+      <picture className="dancing-skeleton" ref={skeletonRef} aria-hidden="true">
         <source media={reducedMotionQuery} srcSet={skeletonStill} />
         <img src={isMoving ? skeletonAnimation : skeletonStill} width="360" height="480" alt="" />
       </picture>
+      <div className="basketball-hoop" aria-hidden="true">
+        <img src={`${import.meta.env.BASE_URL}images/rim_rear.png`} width="640" height="960" alt="" />
+      </div>
+      <Basketball viewportRef={viewportRef} skeletonRef={skeletonRef} hoopRef={hoopRef} />
+      <div className="basketball-hoop" ref={hoopRef} aria-hidden="true">
+        <img className="basketball-net" src={`${import.meta.env.BASE_URL}images/net.png`} width="640" height="960" alt="" />
+        <img src={`${import.meta.env.BASE_URL}images/rim_front.png`} width="640" height="960" alt="" />
+      </div>
     </div>
   );
 }

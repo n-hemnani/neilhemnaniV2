@@ -1,4 +1,5 @@
 const soundUrl = "5.wav";
+const clapUrl = "Pierre%20Clap.wav";
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const audioContext =
   AudioContextClass && location.protocol !== "file:"
@@ -11,13 +12,14 @@ const muteButton = document.createElement("button");
 const muteIcon = document.createElement("img");
 muteButton.type = "button";
 muteButton.className = "sound-toggle";
-muteButton.setAttribute("aria-label", "Mute hi-hat");
+muteButton.setAttribute("aria-label", "Mute site sounds");
 muteIcon.alt = "";
 muteButton.append(muteIcon);
 
 const mutePreference = "hi-hat-muted";
 let muted = false;
 let fallbackSound;
+let fallbackClap;
 let clickBuffer;
 let playWhenReady = false;
 let retryOnClick = false;
@@ -31,6 +33,7 @@ function setMuted(value) {
     playWhenReady = false;
     retryOnClick = false;
     fallbackSound?.pause();
+    fallbackClap?.pause();
   }
 }
 
@@ -61,25 +64,30 @@ else
     once: true,
   });
 
-async function loadSound() {
+async function decodeSound(url) {
   if (audioContext) {
     try {
-      const response = await fetch(soundUrl);
+      const response = await fetch(url);
       if (response.ok) {
-        clickBuffer = await audioContext.decodeAudioData(await response.arrayBuffer());
-        return;
+        return await audioContext.decodeAudioData(await response.arrayBuffer());
       }
     } catch {
       // If decoding or loading fails, try the native audio player.
     }
   }
-  fallbackSound = new Audio(soundUrl);
 }
 
 function resumeAudio() {
-  if (audioContext && !fallbackSound && audioContext.state !== "running") {
+  if (audioContext && audioContext.state !== "running") {
     audioContext.resume().catch(() => {});
   }
+}
+
+function playBuffer(buffer) {
+  const source = audioContext.createBufferSource();
+  source.buffer = buffer;
+  source.connect(clickGain);
+  source.start();
 }
 
 function playClickSound() {
@@ -100,14 +108,32 @@ function playClickSound() {
     return;
   }
 
-  const source = audioContext.createBufferSource();
-  source.buffer = clickBuffer;
-  source.connect(clickGain);
-  source.start();
+  playBuffer(clickBuffer);
 }
 
-loadSound().then(() => {
+decodeSound(soundUrl).then(buffer => {
+  clickBuffer = buffer;
+  if (!buffer) fallbackSound = new Audio(soundUrl);
   if (playWhenReady) playClickSound();
+});
+
+const clapReady = decodeSound(clapUrl).then(buffer => {
+  if (!buffer) fallbackClap = new Audio(clapUrl);
+  return buffer;
+});
+
+document.addEventListener("basketball-score", async () => {
+  if (muted) return;
+  const clapBuffer = await clapReady;
+  if (muted) return;
+
+  if (clapBuffer) {
+    resumeAudio();
+    playBuffer(clapBuffer);
+  } else {
+    fallbackClap.currentTime = 0;
+    fallbackClap.play().catch(() => {});
+  }
 });
 
 document.addEventListener(
