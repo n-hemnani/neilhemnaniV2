@@ -1,7 +1,25 @@
 /* Shared layout */
+@property --page-hue {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 body {
   margin: 0;
-  background-color: #fff;
+  background-color: hsl(var(--page-hue, 0), 100%, 90%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    animation: page-hue-cycle 60s linear infinite;
+  }
+}
+
+@keyframes page-hue-cycle {
+  to {
+    --page-hue: 360;
+  }
 }
 
 .site-page {
@@ -281,7 +299,7 @@ nav > ul {
   display: none;
 }
 
-.basketball-hoop img {
+.basketball-hoop > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -294,10 +312,34 @@ nav > ul {
 
 .basketball-score {
   position: absolute;
-  top: 6rem;
-  right: 5rem;
-  font-size: 1.25rem;
-  font-weight: bold;
+  top: 18.85%;
+  left: 43%;
+  translate: -50% calc(-100% - 0.5rem);
+  font-size: min(2rem, 8dvh);
+  padding: 0.25em 0.5em;
+}
+
+.basketball-score:not([hidden]),
+.basketball-score-digit {
+  display: flex;
+}
+
+.basketball-score-digit {
+  width: 1.5em;
+  height: 2.5em;
+  align-items: center;
+  justify-content: center;
+}
+
+.basketball-score-digit img {
+  width: 4em;
+  height: 4em;
+  flex: none;
+}
+
+.basketball-score-label {
+  position: absolute;
+  clip-path: inset(50%);
 }
 
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
