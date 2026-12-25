@@ -1,10 +1,9 @@
 import Matter from "matter-js";
 import { useEffect, useRef, useState } from "react";
+import { fitsThroughRim, hoopGeometry, step, throwVelocity, throwWindow } from "../basketball/calculations.js";
 
 const { Bodies, Body, Composite, Constraint, Engine, Events, Query, Runner, Sleeping, Vertices } = Matter;
 const playingQuery = "(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
-const step = 1000 / 120;
-const throwWindow = 75;
 
 function playBasketball(viewport, skeleton, hoop, button, onBasket) {
   const engine = Engine.create({ enableSleeping: true });
@@ -41,26 +40,16 @@ function playBasketball(viewport, skeleton, hoop, button, onBasket) {
   }
 
   function placeHoop() {
-    const { left, top, width, height } = hoop.getBoundingClientRect();
-    // These coordinates are measured on the 640 × 960 hoop PNG.
-    const scaleX = width / 640;
-    const scaleY = height / 960;
-    const rimRadius = 6 * scaleX;
-    const leftEnd = left + 195 * scaleX;
-    const rightEnd = left + 355 * scaleX;
-    const rimY = top + 423 * scaleY;
+    const geometry = hoopGeometry(hoop.getBoundingClientRect());
+    const { backboard, netOutline } = geometry;
+    rim = geometry.rim;
     Composite.remove(engine.world, hoopBodies);
     hoopBodies = [
-      Bodies.circle(leftEnd, rimY, rimRadius, { isStatic: true }),
-      Bodies.circle(rightEnd, rimY, rimRadius, { isStatic: true }),
-      Bodies.rectangle(left + 377 * scaleX, top + 318 * scaleY, 42 * scaleX, 240 * scaleY, { isStatic: true }),
+      Bodies.circle(rim.left, rim.y, rim.radius, { isStatic: true }),
+      Bodies.circle(rim.right, rim.y, rim.radius, { isStatic: true }),
+      Bodies.rectangle(backboard.x, backboard.y, backboard.width, backboard.height, { isStatic: true }),
     ];
     Composite.add(engine.world, hoopBodies);
-    rim = { left: leftEnd + rimRadius, right: rightEnd - rimRadius, y: rimY };
-    const netOutline = [[194, 441], [350, 441], [324, 599], [215, 599]].map(([x, y]) => ({
-      x: left + x * scaleX,
-      y: top + y * scaleY,
-    }));
     const center = Vertices.centre(netOutline);
     netSensor = Bodies.fromVertices(center.x, center.y, [netOutline], { isStatic: true, isSensor: true });
     enteredRim = false;
@@ -97,7 +86,7 @@ function playBasketball(viewport, skeleton, hoop, button, onBasket) {
   }
 
   function checkBasket() {
-    const { x, y } = ball.position;
+    const { y } = ball.position;
     if (drag || y < rim.y) {
       enteredRim = false;
       netTouched = false;
@@ -105,9 +94,7 @@ function playBasketball(viewport, skeleton, hoop, button, onBasket) {
     }
 
     if (previousPosition.y < rim.y) {
-      const fraction = (rim.y - previousPosition.y) / (y - previousPosition.y);
-      const crossingX = previousPosition.x + (x - previousPosition.x) * fraction;
-      enteredRim = crossingX - radius >= rim.left && crossingX + radius <= rim.right;
+      enteredRim = fitsThroughRim(previousPosition, ball.position, radius, rim);
     }
 
     brushNet();
@@ -177,15 +164,7 @@ function playBasketball(viewport, skeleton, hoop, button, onBasket) {
 
   function release(event) {
     if (event.pointerId !== drag?.pointerId) return;
-    const oldest = drag.samples.find(sample => event.timeStamp - sample.time < throwWindow);
-    const elapsed = oldest && event.timeStamp - oldest.time;
-    let velocity = { x: 0, y: 0 };
-    if (event.type === "pointerup" && elapsed > 0) {
-      const x = event.clientX - oldest.x;
-      const y = event.clientY - oldest.y;
-      const scale = Math.min((step * 2) / elapsed, 30 / (Math.hypot(x, y) || 1));
-      velocity = { x: x * scale, y: y * scale };
-    }
+    const velocity = throwVelocity(drag.samples, event);
     Composite.remove(engine.world, drag.grip);
     drag = undefined;
     delete button.dataset.grabbed;
